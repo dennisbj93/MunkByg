@@ -542,3 +542,45 @@ p { margin: 0 0 1.2em; }
 .reveal[data-delay="2"] { transition-delay: 0.2s; }
 .reveal[data-delay="3"] { transition-delay: 0.3s; }
 .no-js .reveal { opacity: 1; transform: none; }
+
+/* ---------- Cookie-samtykke ---------- */
+.consent {
+  position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 400;
+  display: flex; justify-content: center;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+  pointer-events: none;
+}
+.consent.is-open { opacity: 1; transform: none; }
+.consent__box {
+  pointer-events: auto;
+  width: min(100%, 760px);
+  background: #fff; color: var(--ink);
+  border-top: 3px solid var(--brass);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 80px -20px rgba(15, 24, 34, 0.55);
+  padding: 1.5rem 1.6rem;
+  max-height: calc(100vh - 2rem); overflow: auto;
+}
+.consent__title { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.5rem; }
+.consent__text { font-size: 0.95rem; line-height: 1.6; margin: 0 0 1.1rem; color: #444; }
+.consent__options { display: grid; gap: 0.6rem; margin-bottom: 1.1rem; }
+.consent__options[hidden] { display: none; }
+.consent__opt { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.75rem 0.9rem; background: var(--cream); border-radius: 8px; font-size: 0.9rem; line-height: 1.5; cursor: pointer; }
+.consent__opt input { margin-top: 0.25rem; width: 18px; height: 18px; accent-color: var(--brass); flex-shrink: 0; }
+.consent__opt strong { display: block; font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; font-weight: 600; }
+.consent__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.consent__btn {
+  flex: 1 1 0; min-width: 9rem;
+  padding: 0.85rem 1rem;
+  font: 700 0.78rem/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase;
+  color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 4px; cursor: pointer;
+  transition: background 0.25s, border-color 0.25s;
+}
+.consent__btn:hover { background: var(--brass); border-color: var(--brass); }
+.consent__btn[hidden] { display: none; }
+@media (max-width: 520px) { .consent__btn { flex-basis: 100%; } }
+
+.linklike { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.linklike:hover { color: var(--gold); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }

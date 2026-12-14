@@ -19,6 +19,7 @@
 <link rel="preload" href="/assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/consent.js"></script>
 <script src="/assets/js/main.js" defer></script>
 </head>
 <body>
@@ -106,7 +107,7 @@
         <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="form__status" role="status" hidden></p>
         <div class="form__foot">
-          <p class="form__note">Vi bruger kun dine oplysninger til at besvare din henvendelse.</p>
+          <p class="form__note">Vi bruger kun dine oplysninger til at besvare din henvendelse. Læs vores <a href="/privatlivspolitik/">privatlivspolitik</a>.</p>
           <button class="btn" type="submit">Send besked <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
       </form>
@@ -143,7 +144,7 @@
     </div>
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> Munk Byg ApS</span>
-      <a href="/cookiepolitik/">Cookiepolitik</a>
+      <span class="footer-links"><a href="/privatlivspolitik/">Privatlivspolitik</a><a href="/cookiepolitik/">Cookiepolitik</a><button type="button" class="linklike" data-cookie-settings hidden>Cookie-indstillinger</button></span>
     </div>
   </div>
 </footer>

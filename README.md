@@ -63,6 +63,27 @@ Opsætning:
 Hvis funktionen ikke er sat op eller fejler, falder formularen automatisk tilbage til at åbne kundens mailprogram.
 Fejl kan ses under Cloudflare → projektet → Functions → Real-time logs.
 
+## Cookies og tracking (GTM, Google Ads, Meta Pixel)
+
+`assets/js/consent.js` er et selvhostet cookie-banner med Google Consent Mode v2.
+Uden ID'er sætter siden ingen cookies, og banneret vises ikke.
+
+Sådan slår du tracking til – ret toppen af `assets/js/consent.js` og push til main:
+
+```js
+gtmId: "GTM-XXXXXXX",        // Google Tag Manager
+metaPixelId: "123456789012", // Meta Pixel
+```
+
+- Banneret ("Afvis alle" / "Tilpas" / "Accepter alle", lige synlige) vises så automatisk ved første besøg.
+- Alt er afvist som standard. GTM indlæses med Consent Mode, så Google-tags selv respekterer valget.
+  Læg GA4 og Google Ads-tags i GTM (Google-tags har indbygget Consent Mode). Andre tags i GTM
+  kan bruge eventet `samtykke_opdateret` og variablerne `samtykke_statistik` / `samtykke_marketing`.
+- Meta Pixel indlæses kun, hvis besøgende accepterer marketing. Læg den derfor ikke også i GTM.
+- Valget gemmes i 12 måneder. Hæv `version` for at spørge alle igen.
+- "Cookie-indstillinger" i footeren og på /cookiepolitik/ åbner banneret igen.
+- Husk at opdatere /cookiepolitik/ hvis du tilføjer andre værktøjer end Google Analytics, Google Ads og Meta.
+
 ## Tilføj et nyt projekt
 
 1. Læg billeder i `assets/img/projekter/` som WebP i to bredder: `navn-1-1600.webp` og `navn-1-800.webp` osv.
