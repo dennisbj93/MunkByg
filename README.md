@@ -44,13 +44,24 @@ python3 -m http.server 8080
 
 Hver gang der pushes til `main`, udgiver Cloudflare automatisk den nye version.
 
-## Tilbudsformularen
+## Tilbudsformularen (Resend)
 
-Som standard åbner formularen besøgendes mailprogram med en færdigudfyldt mail til `info@munkbyg.dk`.
-Vil du hellere have, at beskeden sendes direkte fra siden, så opret en gratis formular hos f.eks.
-[Formspree](https://formspree.io) eller [Web3Forms](https://web3forms.com) og indsæt deres URL i
-`data-endpoint=""` på `<form id="tilbud-form">` i HTML-filerne. Så sendes formularen med det samme,
-og der vises en tak-besked på siden.
+Formularen sender til `/api/kontakt`, som er en Cloudflare Pages Function (`functions/api/kontakt.js`).
+Den sender mailen via [Resend](https://resend.com) til `info@munkbyg.dk` med kundens e-mail som "svar til".
+
+Opsætning:
+
+1. **Resend → Domains → Add domain:** `munkbyg.dk`. Læg de viste DNS-records (MX/TXT for SPF og DKIM) ind der, hvor domænets DNS ligger, og vent på "Verified".
+2. **Resend → API Keys:** opret en nøgle med "Sending access".
+3. **Cloudflare → Workers & Pages → munkbyg → Settings → Variables and Secrets** (Production):
+   - `RESEND_API_KEY` = nøglen (som *Secret*). `RESEND_API` virker også.
+   - valgfrit `MAIL_FROM` = `Munk Byg <kontakt@munkbyg.dk>` (standard)
+   - valgfrit `MAIL_TO` = `info@munkbyg.dk` (standard, flere adresser adskilles med komma)
+   - valgfrit `SEND_CONFIRMATION` = `true` hvis kunden også skal have en kvittering
+4. Lav et nyt deploy (Deployments → Retry deployment), da nye variabler først virker efter næste deploy.
+
+Hvis funktionen ikke er sat op eller fejler, falder formularen automatisk tilbage til at åbne kundens mailprogram.
+Fejl kan ses under Cloudflare → projektet → Functions → Real-time logs.
 
 ## Tilføj et nyt projekt
 

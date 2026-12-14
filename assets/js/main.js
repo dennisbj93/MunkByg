@@ -185,36 +185,42 @@
       var endpoint = form.getAttribute("data-endpoint");
       var button = form.querySelector("button[type=submit]");
 
-      // Hvis der er sat en formular-tjeneste op (se README), sendes beskeden direkte
-      if (endpoint) {
-        button.disabled = true;
-        fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
-          .then(function (res) {
-            if (!res.ok) throw new Error(res.status);
-            form.reset();
-            updateCount();
-            setStatus("Tak for din henvendelse! Vi vender tilbage hurtigst muligt.");
-          })
-          .catch(function () {
-            setStatus("Beskeden kunne ikke sendes. Ring venligst på 51 22 65 25 eller skriv til info@munkbyg.dk.", true);
-          })
-          .then(function () { button.disabled = false; });
-        return;
-      }
+      // Reserve-løsning: åbn brugerens mailprogram med en udfyldt mail
+      var openMail = function () {
+        var name = (data.get("fornavn") + " " + data.get("efternavn")).trim();
+        var body =
+          data.get("besked") + "\n\n" +
+          "Navn: " + name + "\n" +
+          "E-mail: " + data.get("email") + "\n" +
+          "Telefon: " + data.get("telefon");
+        var to = form.getAttribute("data-mailto") || "info@munkbyg.dk";
+        window.location.href =
+          "mailto:" + to +
+          "?subject=" + encodeURIComponent("Tilbudsforespørgsel fra " + name) +
+          "&body=" + encodeURIComponent(body);
+        setStatus("Dit mailprogram åbner nu med beskeden klar. Tryk send for at sende den til os – eller ring på 51 22 65 25.");
+      };
 
-      // Ellers åbnes brugerens mailprogram med en udfyldt mail
-      var name = (data.get("fornavn") + " " + data.get("efternavn")).trim();
-      var body =
-        data.get("besked") + "\n\n" +
-        "Navn: " + name + "\n" +
-        "E-mail: " + data.get("email") + "\n" +
-        "Telefon: " + data.get("telefon");
-      var to = form.getAttribute("data-mailto") || "info@munkbyg.dk";
-      window.location.href =
-        "mailto:" + to +
-        "?subject=" + encodeURIComponent("Tilbudsforespørgsel fra " + name) +
-        "&body=" + encodeURIComponent(body);
-      setStatus("Dit mailprogram åbner nu med beskeden klar. Tryk send for at sende den til os.");
+      if (!endpoint) { openMail(); return; }
+
+      button.disabled = true;
+      setStatus("Sender…");
+      fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
+        .then(function (res) {
+          if (res.status === 422) throw new Error("invalid");
+          if (!res.ok) throw new Error("server");
+          form.reset();
+          updateCount();
+          setStatus("Tak for din henvendelse! Vi har modtaget din besked og vender tilbage hurtigst muligt.");
+        })
+        .catch(function (err) {
+          if (err.message === "invalid") {
+            setStatus("Udfyld venligst navn, en gyldig e-mail og en besked.", true);
+          } else {
+            openMail();
+          }
+        })
+        .then(function () { button.disabled = false; });
     });
   }
 
