@@ -176,6 +176,42 @@
       status.classList.toggle("is-error", !!isError);
     };
 
+    /* Cloudflare Turnstile (spam-beskyttelse). Indlæses først når formularen nærmer sig. */
+    var sitekey = form.getAttribute("data-turnstile-sitekey");
+    var captchaBox = form.querySelector(".form__captcha");
+    var widgetId = null;
+    var loadTurnstile = function () {
+      if (!sitekey || !captchaBox || window.__tsLoading) return;
+      window.__tsLoading = true;
+      window.onTurnstileLoad = function () {
+        widgetId = window.turnstile.render(captchaBox, {
+          sitekey: sitekey,
+          language: "da",
+          theme: "light",
+          appearance: "interaction-only",
+          action: "tilbud"
+        });
+      };
+      var ts = document.createElement("script");
+      ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+      ts.async = true;
+      document.head.appendChild(ts);
+    };
+    if (sitekey) {
+      if ("IntersectionObserver" in window) {
+        var tio = new IntersectionObserver(function (en) {
+          if (en.some(function (e) { return e.isIntersecting; })) { loadTurnstile(); tio.disconnect(); }
+        }, { rootMargin: "600px 0px" });
+        tio.observe(form);
+      } else {
+        loadTurnstile();
+      }
+      form.addEventListener("focusin", loadTurnstile, { once: true });
+    }
+    var resetCaptcha = function () {
+      if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+    };
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
@@ -203,19 +239,29 @@
 
       if (!endpoint) { openMail(); return; }
 
+      if (sitekey && window.turnstile && widgetId !== null && !data.get("cf-turnstile-response")) {
+        setStatus("Vent et øjeblik – vi tjekker lige, at du ikke er en robot. Prøv igen om et par sekunder.");
+        return;
+      }
+
       button.disabled = true;
       setStatus("Sender…");
       fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
         .then(function (res) {
           if (res.status === 422) throw new Error("invalid");
+          if (res.status === 403) throw new Error("captcha");
           if (!res.ok) throw new Error("server");
           form.reset();
           updateCount();
+          resetCaptcha();
           setStatus("Tak for din henvendelse! Vi har modtaget din besked og vender tilbage hurtigst muligt.");
         })
         .catch(function (err) {
           if (err.message === "invalid") {
             setStatus("Udfyld venligst navn, en gyldig e-mail og en besked.", true);
+          } else if (err.message === "captcha") {
+            resetCaptcha();
+            setStatus("Sikkerhedstjekket fejlede. Prøv at sende igen – eller ring på 51 22 65 25.", true);
           } else {
             openMail();
           }

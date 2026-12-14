@@ -82,7 +82,7 @@
           <li><span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span>Østergade 7B, 6840 Oksbøl</span></li>
         </ul>
       </div>
-      <form class="form reveal" id="tilbud-form" data-delay="1" data-mailto="info@munkbyg.dk" data-endpoint="/api/kontakt" novalidate>
+      <form class="form reveal" id="tilbud-form" data-delay="1" data-mailto="info@munkbyg.dk" data-endpoint="/api/kontakt" data-turnstile-sitekey="0x4AAAAAAGvvpdWJ4cZ0geVG" novalidate>
         <div class="field">
           <label for="f-fornavn">Fornavn</label>
           <input id="f-fornavn" name="fornavn" autocomplete="given-name" required>
@@ -105,6 +105,7 @@
           <textarea id="f-besked" name="besked" maxlength="180" required></textarea>
         </div>
         <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="form__captcha form__full"></div>
         <p class="form__status" role="status" hidden></p>
         <div class="form__foot">
           <p class="form__note">Vi bruger kun dine oplysninger til at besvare din henvendelse. Læs vores <a href="/privatlivspolitik/">privatlivspolitik</a>.</p>

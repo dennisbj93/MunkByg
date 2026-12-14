@@ -60,6 +60,11 @@ Opsætning:
    - valgfrit `SEND_CONFIRMATION` = `true` hvis kunden også skal have en kvittering
 4. Lav et nyt deploy (Deployments → Retry deployment), da nye variabler først virker efter næste deploy.
 
+**Spam-beskyttelse (Cloudflare Turnstile):** Site key står i `data-turnstile-sitekey` på formularen.
+Secret key lægges som `TURNSTILE_SECRET_KEY` (Secret) i Pages-variablerne. Funktionen tjekker tokenet hos
+Cloudflare før mailen sendes. Uden secret springes tjekket over. Turnstile-widgetten skal have både
+`munkbyg.dk`, `www.munkbyg.dk` og `munkbyg.pages.dev` som hostnames.
+
 Hvis funktionen ikke er sat op eller fejler, falder formularen automatisk tilbage til at åbne kundens mailprogram.
 Fejl kan ses under Cloudflare → projektet → Functions → Real-time logs.
 

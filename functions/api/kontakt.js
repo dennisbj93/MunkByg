@@ -7,6 +7,8 @@
  *   MAIL_FROM           (valgfri)  Afsender, fx "Munk Byg <kontakt@munkbyg.dk>". Domænet skal være verificeret i Resend.
  *   MAIL_TO             (valgfri)  Modtager(e), kommasepareret. Standard: info@munkbyg.dk
  *   SEND_CONFIRMATION   (valgfri)  "true" = send også en kvittering til kunden
+ *   TURNSTILE_SECRET_KEY (anbefalet, som "Secret")  Secret key fra Cloudflare Turnstile.
+ *                        Uden den springes spam-tjekket over.
  */
 
 const LIMITS = { fornavn: 80, efternavn: 80, email: 200, telefon: 40, besked: 2000 };
@@ -26,6 +28,13 @@ export async function onRequestPost({ request, env }) {
 
   // Spam-fælde: feltet er skjult for mennesker
   if (data.get("website")) return json({ ok: true });
+
+  // Cloudflare Turnstile
+  if (env.TURNSTILE_SECRET_KEY) {
+    const token = String(data.get("cf-turnstile-response") || "");
+    const human = token && (await verifyTurnstile(env.TURNSTILE_SECRET_KEY, token, request.headers.get("CF-Connecting-IP")));
+    if (!human) return json({ ok: false, error: "captcha" }, 403);
+  }
 
   const f = {};
   for (const [key, max] of Object.entries(LIMITS)) {
@@ -86,6 +95,22 @@ export async function onRequestPost({ request, env }) {
 
 export function onRequestGet() {
   return json({ ok: false, error: "method_not_allowed" }, 405, { Allow: "POST" });
+}
+
+async function verifyTurnstile(secret, token, ip) {
+  try {
+    const body = new FormData();
+    body.append("secret", secret);
+    body.append("response", token);
+    if (ip) body.append("remoteip", ip);
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const out = await res.json();
+    if (!out.success) console.warn("Turnstile afvist", JSON.stringify(out["error-codes"] || []));
+    return out.success === true;
+  } catch (e) {
+    console.error("Turnstile-fejl", e);
+    return false;
+  }
 }
 
 async function sendMail(apiKey, payload) {
